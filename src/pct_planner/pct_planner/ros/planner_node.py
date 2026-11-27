@@ -69,6 +69,9 @@ class PCTPlannerNode(Node):
         self.declare_parameter("start_cost_threshold", 20.0)
         self.declare_parameter("safe_cost_margin", 15.0)
         self.declare_parameter("step_cost_weight", 0.2)
+        # Native PCT returns ground + 0.5 m. Adapt this reference to the
+        # robot's localization/collision origin without changing map elevations.
+        self.declare_parameter("path_z_offset", 0.0)
 
         qos = QoSProfile(depth=1)
         qos.reliability = ReliabilityPolicy.RELIABLE
@@ -178,6 +181,11 @@ class PCTPlannerNode(Node):
             trajectory = np.asarray(trajectory, dtype=np.float64)
             if trajectory.ndim != 2 or trajectory.shape[1] != 3 or not np.isfinite(trajectory).all():
                 raise RuntimeError("planner returned an invalid XYZ trajectory")
+            z_offset = float(self._value("path_z_offset"))
+            if not math.isfinite(z_offset):
+                raise ValueError("path_z_offset must be finite")
+            trajectory = trajectory.copy()
+            trajectory[:, 2] += z_offset
             response.path = to_path_message(self, trajectory)
             response.success = True
             response.message = "planned %d poses" % len(response.path.poses)

@@ -20,3 +20,4 @@ pct_planner:
     start_cost_threshold: 20.0
     safe_cost_margin: 15.0
     step_cost_weight: 0.2
+    path_z_offset: 0.0     # output reference adjustment; native PCT uses ground + 0.5 m

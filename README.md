@@ -117,6 +117,14 @@ ros2 param set /pct_planner map stairs_standard.pcd
 
 ## 参数
 
+`path_z_offset` 默认 `0.0`，只平移输出路径的 Z，不改变点云、地面高程、代价地图或
+查询时的楼层选择。原生 PCT 路径按地面上方 0.5 m 输出；对接其他机器人参考点时，
+应在静止点云与 TF 核对后显式配置。JH 主机历史 IMU 参考点测试使用 `-0.2 m`，
+Go2 机体参考点测试使用 `-0.333 m`，使路径起点高度与各自的机器人参考点接近。
+这些都是特定地图和安装状态的实验值，不是其他设备的通用标定值。
+加载 ROS 和本工作空间环境后，可用 `python3 -m unittest discover -s src/pct_planner/test -v`
+检查零偏移、输出高度调整及非有限参数拒绝；该测试不加载地图或原生规划器。
+
 参数集中在 [`src/pct_planner/config/pct_planner.yaml`](src/pct_planner/config/pct_planner.yaml)：
 
 | 参数 | 含义 |
